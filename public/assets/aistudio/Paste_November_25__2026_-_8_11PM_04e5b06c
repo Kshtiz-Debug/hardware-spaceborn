@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spaceborn | Hardware</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --card-bg: #000000;
+      --border: #27272a;
+      --text-main: #ffffff;
+      --text-muted: #a1a1aa;
+      --tab-inactive: #18181b;
+      --accent-red: #ef4444;
+      --status-green: #22c55e;
+      --status-yellow: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding: 4rem 2rem;
+    }
+
+    /* ----- Page Layout ----- */
+    .page-container {
+      display: none;
+      animation: fadeIn 0.3s ease;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .page-container.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ----- Back Button ----- */
+    .back-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 3rem;
+      padding: 0.5rem 0;
+      transition: color 0.2s;
+    }
+
+    .back-btn:hover {
+      color: var(--text-main);
+    }
+
+    /* ----- The Card ----- */
+    .product-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      padding: 1.5rem 1.5rem 1rem;
+    }
+
+    .card-category {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      background: var(--tab-inactive);
+      color: var(--text-muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      color: var(--text-main);
+    }
+
+    .tab.active {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    /* Image Area */
+    .card-image {
+      width: 100%;
+      height: 260px;
+      background-color: #111;
+      position: relative;
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.85) contrast(1.1);
+    }
+
+    /* Special class for tall boards like SB ELIO */
+    .card-image img.tall-board {
+      object-fit: contain;
+      padding: 1rem;
+    }
+
+    .image-overlay {
+      position: absolute;
+      inset: 0;
+      border: 2px solid rgba(255,255,255,0.05);
+      pointer-events: none;
+    }
+
+    /* Text Area */
+    .card-content {
+      padding: 1.5rem;
+    }
+
+    .product-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .product-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      text-transform: capitalize;
+    }
+
+    .product-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      min-height: 40px;
+    }
+
+    /* ----- Detail Section ----- */
+    .detail-section {
+      margin-top: 3rem;
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+    }
+
+    .detail-section h3 {
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .spec-table th, .spec-table td {
+      text-align: left;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .spec-table th {
+      color: var(--text-muted);
+      font-weight: 500;
+      width: 35%;
+    }
+
+    .spec-table td {
+      color: var(--text-main);
+      font-weight: 400;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid;
+      margin-left: 0.5rem;
+    }
+
+    .status-pill.dev { color: var(--status-green); border-color: rgba(34, 197, 94, 0.3); background: rgba(34, 197, 94, 0.1); }
+    .status-pill.plan { color: var(--status-yellow); border-color: rgba(234, 179, 8, 0.3); background: rgba(234, 179, 8, 0.1); }
+
+    .alert-box {
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 3px solid var(--accent-red);
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 0 4px 4px 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ----- Overview Grid for Hardware Page ----- */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .overview-grid .product-card {
+      max-width: 100%;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .overview-grid .product-card:hover {
+      border-color: #444;
+      transform: translateY(-2px);
+    }
+
+    /* ----- Hardware Page Text Sections ----- */
+    .hw-hero {
+      margin-bottom: 4rem;
+      max-width: 900px;
+    }
+    
+    .hw-hero h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hw-hero p {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      line-height: 1.6;
+    }
+
+    .hw-pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 0;
+    }
+
+    .pillar h4 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--status-yellow);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    .pillar p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .hw-stack-info {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .hw-stack-info h3 {
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .hw-stack-info p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 1rem;
+    }
+
+    .hw-stack-info p:last-child {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- PAGE 0: HARDWARE OVERVIEW -->
+  <!-- ========================================== -->
+  <div id="hardware" class="page-container active">
+    
+    <!-- Expanded Hero Section -->
+    <div class="hw-hero">
+      <h1>Autonomy, From The Silicon Up.</h1>
+      <p>
+        Spaceborn builds the physical foundation for autonomous machines. We design a unified hardware stack — from high-performance edge compute and real-time flight control to dual-MCU prototyping boards and intelligent motor drive. Every module is engineered to interoperate seamlessly across the autonomy ecosystem.
+      </p>
+    </div>
+
+    <!-- Core Pillars / Features -->
+    <div class="hw-pillars">
+      <div class="pillar">
+        <h4>Edge Intelligence</h4>
+        <p>Heterogeneous compute modules (CPU+GPU+NPU) for real-time perception, SLAM, and neural network inference directly on the vehicle.</p>
+      </div>
+      <div class="pillar">
+        <h4>Deterministic Control</h4>
+        <p>Flight controllers built on STM32H7 architectures to ensure sub-millisecond, real-time control loop execution.</p>
+      </div>
+      <div class="pillar">
+        <h4>Modular I/O</h4>
+        <p>Dual-MCU platforms (ESP32-S3 + RP2350) allowing developers to bridge wireless connectivity with programmable PIO.</p>
+      </div>
+      <div class="pillar">
+        <h4>High-Efficiency Drive</h4>
+        <p>Intelligent ESCs delivering >98% power efficiency with continuous telemetry for predictive maintenance.</p>
+      </div>
+    </div>
+
+    <!-- Software Stack Integration -->
+    <div class="hw-stack-info">
+      <h3>The Unified Stack: ANSA OS & DERYK</h3>
+      <p>
+        Hardware is only as capable as the software that runs on it. Our hardware modules are designed to natively integrate with <strong>ANSA OS</strong> (our autonomous native system architecture) and the <strong>DERYK AI Platform</strong>.
+      </p>
+      <p>
+        This ensures that data flows seamlessly from the motor controllers (ESC) and flight controller (FC), up to the edge compute unit (HPU) running the DERYK environment interface layer — creating a cohesive, intelligent system rather than isolated boards.
+      </p>
+    </div>
+
+    <!-- Component Grid -->
+    <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Explore the Ecosystem</h2>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">Click on any module to view detailed technical specifications and capabilities.</p>
+    
+    <div class="overview-grid">
+      
+      <!-- HPU Card -->
+      <div class="product-card" onclick="openPage('hpu')">
+        <div class="card-header">
+          <div class="card-category">Processing Units</div>
+          <div class="tabs"><div class="tab active">HPU Core</div></div>
+        </div>
+        <div class="card-image">
+          <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop" alt="HPU">
+          <div class="image-overlay"></div>
+        </div>
+        <div class="card-content">
+          <div class="product-title">HPU Core</div>
+          <div class="product-subtitle">Hybrid Processing Unit</div>
+          <div class="product-desc">High-performance onboard compute for perception, sensor fusion, and autonomous edge AI inference.</div>
+        </div>
+      </div>
+
+      <!-- FC Card -->
+      <div class="product-card" onclick="openPage('fc')">
+        <div class="card-header">
+          <div class="card-category">Flight Controllers</div>
+          <div class="tabs">
+            <div class="tab active">ELARA SB0</div>
+            <div class="tab">ELARA SB2</div>
+          </div>
+        </div>
+        <div class="card-image">
+          <img src="https://images.unsplash.com/photo-1628151015968-3a4429e9ef04?q=80&w=800&auto=format&fit=crop" alt="Flight Controller">
+          <div class="image-overlay"></div>
+        </div>
+        <div class="card-content">
+          <div class="product-title">ELARA SB0</div>
+          <div class="product-subtitle">Flight controller</div>
+          <div class="product-desc">4-layer STM32F7 flight controller for advanced autonomous drones and research platforms.</div>
+        </div>
+      </div>
+
+      <!-- SB ELIO Card -->
+      <div class="product-card" onclick="openPage('elio')">
+        <div class="card-header">
+          <div class="card-category">Dual-MCU AI Boards</div>
+          <div class="tabs"><div class="tab active">SB ELIO</div></div>
+        </div>
+        <div class="card-image">
+          <img src="https://images.unsplash.com/photo-1553406830-ef2513450d76?q=80&w=800&auto=format&fit=crop" alt="SB ELIO" class="tall-board">
+          <div class="image-overlay"></div>
+        </div>
+        <div class="card-content">
+          <div class="product-title">SB ELIO</div>
+          <div class="product-subtitle">Emergent Logic Intelligence Operator</div>
+          <div class="product-desc">Dual-MCU AI development board pairing ESP32-S3 wireless module with an RP2350-family microcontroller.</div>
+        </div>
+      </div>
+
+      <!-- ESC Card -->
+      <div class="product-card" onclick="openPage('esc')">
+        <div class="card-header">
+          <div class="card-category">Speed Controllers</div>
+          <div class="tabs"><div class="tab active">ESC 4IN1</div></div>
+        </div>
+        <div class="card-image">
+          <img src="https://images.unsplash.com/photo-1597733336794-12d05021d510?q=80&w=800&auto=format&fit=crop" alt="ESC">
+          <div class="image-overlay"></div>
+        </div>
+        <div class="card-content">
+          <div class="product-title">ESC 4IN1</div>
+          <div class="product-subtitle">Electronic Speed Controller</div>
+          <div class="product-desc">Intelligent power delivery with continuous telemetry (RPM, voltage, current, temp) for robotic platforms.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PAGE 1: HPU -->
+  <!-- ========================================== -->
+  <div id="hpu" class="page-container">
+    <button class="back-btn" onclick="openPage('hardware')">← Back to Ecosystem</button>
+    
+    <div class="product-card">
+      <div class="card-header">
+        <div class="card-category">Processing Units</div>
+        <div class="tabs">
+          <div class="tab active" onclick="switchHpuTab(this, 'HPU Core', 'Hybrid Processing Unit', 'High-performance onboard compute for perception, sensor fusion, and autonomous edge AI inference.', 'core')">HPU Core</div>
+          <div class="tab" onclick="switchHpuTab(this, 'HPU Pro', 'High-Performance Edge AI', 'Enterprise-grade compute module with enhanced TOPS, dual 10GbE, and ruggedized thermal design.', 'pro')">HPU Pro</div>
+        </div>
+      </div>
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop" alt="HPU Board">
+        <div class="image-overlay"></div>
+      </div>
+      <div class="card-content">
+        <div class="product-title" id="hpu-title">HPU Core</div>
+        <div class="product-subtitle" id="hpu-subtitle">Hybrid Processing Unit</div>
+        <div class="product-desc" id="hpu-desc">
+          High-performance onboard compute for perception, sensor fusion, and autonomous edge AI inference.
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h3>Technical Specifications</h3>
+      <table class="spec-table" id="hpu-specs">
+        <!-- Handled by JS dynamically -->
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PAGE 2: FLIGHT CONTROLLER -->
+  <!-- ========================================== -->
+  <div id="fc" class="page-container">
+    <button class="back-btn" onclick="openPage('hardware')">← Back to Ecosystem</button>
+
+    <div class="product-card">
+      <div class="card-header">
+        <div class="card-category">Flight Controllers</div>
+        <div class="tabs">
+          <div class="tab active" onclick="switchFcTab(this, 'ELARA SB0', 'Flight controller', '4-layer STM32F7 flight controller for advanced autonomous drones and research platforms.', 'sb0')">ELARA SB0</div>
+          <div class="tab" onclick="switchFcTab(this, 'ELARA SB1', 'Flight Controller (V1)', 'Mid-tier flight controller designed for standard research and commercial drone applications.', 'sb1')">ELARA SB1</div>
+          <div class="tab" onclick="switchFcTab(this, 'ELARA SB2', 'Flight Controller (Flagship)', 'High-performance STM32H7 flight controller with dual buck converters for heavy-lift and enterprise platforms.', 'sb2')">ELARA SB2</div>
+          <div class="tab" onclick="switchFcTab(this, 'ANKA 50A', 'Power Distribution Board', 'Integrated PDB and 4-in-1 ESC designed for high-current autonomous aerial systems.', 'anka')">ANKA 50A</div>
+        </div>
+      </div>
+      <div class="card-image">
+        <img id="fc-img" src="https://images.unsplash.com/photo-1628151015968-3a4429e9ef04?q=80&w=800&auto=format&fit=crop" alt="Flight Controller">
+        <div class="image-overlay"></div>
+      </div>
+      <div class="card-content">
+        <div class="product-title" id="fc-title">ELARA SB0</div>
+        <div class="product-subtitle" id="fc-subtitle">Flight controller</div>
+        <div class="product-desc" id="fc-desc">
+          4-layer STM32F7 flight controller for advanced autonomous drones and research platforms.
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h3>Technical Specifications</h3>
+      <table class="spec-table" id="fc-specs">
+        <!-- Handled by JS dynamically -->
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PAGE 3: SB ELIO -->
+  <!-- ========================================== -->
+  <div id="elio" class="page-container">
+    <button class="back-btn" onclick="openPage('hardware')">← Back to Ecosystem</button>
+
+    <div class="product-card">
+      <div class="card-header">
+        <div class="card-category">Dual-MCU AI Boards</div>
+        <div class="tabs">
+          <div class="tab active" onclick="switchElioTab(this, 'SB ELIO', 'Emergent Logic Intelligence Operator', 'Dual-MCU AI development board pairing ESP32-S3 wireless module with an RP2350-family microcontroller.', 'standard')">SB ELIO</div>
+          <div class="tab" onclick="switchElioTab(this, 'ELIO PRO', 'High-Performance AI Board', 'Enhanced dual-MCU platform with expanded PSRAM, dual-band Wi-Fi, and dedicated USB-PD circuitry.', 'pro')">ELIO PRO</div>
+        </div>
+      </div>
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1553406830-ef2513450d76?q=80&w=800&auto=format&fit=crop" alt="SB ELIO" class="tall-board">
+        <div class="image-overlay"></div>
+      </div>
+      <div class="card-content">
+        <div class="product-title" id="elio-title">SB ELIO</div>
+        <div class="product-subtitle" id="elio-subtitle">Emergent Logic Intelligence Operator</div>
+        <div class="product-desc" id="elio-desc">
+          Dual-MCU AI development board pairing ESP32-S3 wireless module with an RP2350-family microcontroller.
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h3>Technical Specifications</h3>
+      
+      <div class="alert-box" id="elio-alert">
+        <strong>Design Conflict (S-01):</strong> The guide proposes an RP2354A (30 GPIO, 2MB flash), but the board image and copy specify an RP2350B (48 GPIO). Must be resolved in BOM.
+      </div>
+
+      <table class="spec-table" id="elio-specs">
+        <!-- Handled by JS dynamically -->
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PAGE 4: ESC -->
+  <!-- ========================================== -->
+  <div id="esc" class="page-container">
+    <button class="back-btn" onclick="openPage('hardware')">← Back to Ecosystem</button>
+
+    <div class="product-card">
+      <div class="card-header">
+        <div class="card-category">Speed Controllers</div>
+        <div class="tabs">
+          <div class="tab active" onclick="switchEscTab(this, 'ESC 4IN1', '4-in-1 Electronic Speed Controller', 'Intelligent power delivery with continuous telemetry (RPM, voltage, current, temp) for robotic platforms.', '4in1')">ESC 4IN1</div>
+          <div class="tab" onclick="switchEscTab(this, 'ESC SINGLE', 'Single Motor Controller', 'Compact, high-efficiency single motor drive designed for modular robotic joints and heavy-lift propulsion.', 'single')">ESC SINGLE</div>
+        </div>
+      </div>
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1597733336794-12d05021d510?q=80&w=800&auto=format&fit=crop" alt="ESC">
+        <div class="image-overlay"></div>
+      </div>
+      <div class="card-content">
+        <div class="product-title" id="esc-title">ESC 4IN1</div>
+        <div class="product-subtitle" id="esc-subtitle">Electronic Speed Controller</div>
+        <div class="product-desc" id="esc-desc">
+          Intelligent power delivery with continuous telemetry (RPM, voltage, current, temp) for robotic platforms.
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h3>Technical Specifications</h3>
+      <table class="spec-table" id="esc-specs">
+        <!-- Handled by JS dynamically -->
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Router to switch main pages
+    function openPage(pageId) {
+      const pages = document.querySelectorAll('.page-container');
+      pages.forEach(page => page.classList.remove('active'));
+
+      document.getElementById(pageId).classList.add('active');
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- HPU TAB LOGIC ---
+    function switchHpuTab(tabElement, title, subtitle, desc, variant) {
+      const tabs = tabElement.parentElement.querySelectorAll('.tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      tabElement.classList.add('active');
+
+      document.getElementById('hpu-title').innerText = title;
+      document.getElementById('hpu-subtitle').innerText = subtitle;
+      document.getElementById('hpu-desc').innerText = desc;
+
+      const specTable = document.getElementById('hpu-specs');
+      if(variant === 'core') {
+        specTable.innerHTML = `
+          <tr><th>Architecture</th><td>Heterogeneous compute (CPU + GPU + NPU)</td></tr>
+          <tr><th>Processing Speed</th><td>Up to 275 TOPS (AI Inference)</td></tr>
+          <tr><th>Efficiency</th><td>Optimized for SWaP (Size, Weight, and Power) constraints</td></tr>
+          <tr><th>Software Stack</th><td>ANSA OS, ROS2, TensorRT, CUDA</td></tr>
+          <tr><th>Primary Role</th><td>Sensor fusion, object detection, path planning</td></tr>
+        `;
+      } else {
+        specTable.innerHTML = `
+          <tr><th>Architecture</th><td>Advanced Heterogeneous compute (CPU + Dual GPU + Dual NPU)</td></tr>
+          <tr><th>Processing Speed</th><td>Up to 550 TOPS (AI Inference)</td></tr>
+          <tr><th>Efficiency</th><td>Active thermal management, industrial-grade power delivery</td></tr>
+          <tr><th>Software Stack</th><td>ANSA OS, ROS2, TensorRT, CUDA, Edge Impulse</td></tr>
+          <tr><th>Primary Role</th><td>Multi-camera perception, complex SLAM, autonomous fleet logic</td></tr>
+        `;
+      }
+    }
+
+    // --- FLIGHT CONTROLLER TAB LOGIC ---
+    function switchFcTab(tabElement, title, subtitle, desc, variant) {
+      const tabs = tabElement.parentElement.querySelectorAll('.tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      tabElement.classList.add('active');
+
+      document.getElementById('fc-title').innerText = title;
+      document.getElementById('fc-subtitle').innerText = subtitle;
+      document.getElementById('fc-desc').innerText = desc;
+
+      const imgElement = document.getElementById('fc-img');
+      
+      // Image Logic: Only the ELARA SB0 gets the specific STM32 image
+      if (variant === 'sb0') {
+        imgElement.src = 'https://images.unsplash.com/photo-1628151015968-3a4429e9ef04?q=80&w=800&auto=format&fit=crop';
+      } else if (variant === 'sb1') {
+        imgElement.src = 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop';
+      } else if (variant === 'sb2') {
+        imgElement.src = 'https://images.unsplash.com/photo-1553406830-ef2513450d76?q=80&w=800&auto=format&fit=crop';
+      } else if (variant === 'anka') {
+        imgElement.src = 'https://images.unsplash.com/photo-1597733336794-12d05021d510?q=80&w=800&auto=format&fit=crop';
+      }
+
+      const specTable = document.getElementById('fc-specs');
+      if(variant === 'sb0') {
+        specTable.innerHTML = `
+          <tr><th>Flagship Model</th><td>ELARA (SB0)</td></tr>
+          <tr><th>Core MCU</th><td>STM32F722RET6</td></tr>
+          <tr><th>Processing Speed</th><td>216 MHz ARM Cortex-M7</td></tr>
+          <tr><th>Efficiency</th><td>Low-latency real-time loop (8kHz)</td></tr>
+          <tr><th>Software Stack</th><td>ArduPilot, PX4, Betaflight</td></tr>
+          <tr><th>Sensor Suite</th><td>ICM-42688-P 6-axis IMU</td></tr>
+          <tr><th>Form Factor</th><td>Compact 30.5 × 30.5 mm</td></tr>
+        `;
+      } else if(variant === 'sb1') {
+        specTable.innerHTML = `
+          <tr><th>Model</th><td>ELARA (SB1)</td></tr>
+          <tr><th>Core MCU</th><td>STM32F745VGT6</td></tr>
+          <tr><th>Processing Speed</th><td>216 MHz ARM Cortex-M7</td></tr>
+          <tr><th>Efficiency</th><td>Dual buck converters (5V/9V rails)</td></tr>
+          <tr><th>Software Stack</th><td>ArduPilot, PX4</td></tr>
+          <tr><th>Sensor Suite</th><td>Dual IMU, Barometer</td></tr>
+          <tr><th>Form Factor</th><td>Standard 30.5 × 30.5 mm</td></tr>
+        `;
+      } else if(variant === 'sb2') {
+        specTable.innerHTML = `
+          <tr><th>Flagship Model</th><td>ELARA (SB2) <span class="status-pill dev">Released</span></td></tr>
+          <tr><th>Core MCU</th><td>STM32H743VIH6 high-performance MCU</td></tr>
+          <tr><th>Processing Speed</th><td>480 MHz ARM Cortex-M7</td></tr>
+          <tr><th>Efficiency</th><td>Low-latency real-time loop (8kHz), dual buck converters</td></tr>
+          <tr><th>Software Stack</th><td>ArduPilot, PX4, Betaflight (HAL support)</td></tr>
+          <tr><th>Sensor Suite</th><td>ICM-42688-P 6-axis IMU, BMP580 barometer</td></tr>
+          <tr><th>Form Factor</th><td>Compact 40 × 40 mm</td></tr>
+        `;
+      } else if(variant === 'anka') {
+        specTable.innerHTML = `
+          <tr><th>Model</th><td>ANKA 50A</td></tr>
+          <tr><th>Core MCU</th><td>STM32G071 (ESC control)</td></tr>
+          <tr><th>Processing Speed</th><td>64 MHz ARM Cortex-M0+</td></tr>
+          <tr><th>Efficiency</th><td>>98% power efficiency</td></tr>
+          <tr><th>Software Stack</th><td>BLHeli_32</td></tr>
+          <tr><th>Sensor Suite</th><td>Voltage/Current telemetry</td></tr>
+          <tr><th>Form Factor</th><td>30.5 × 30.5 mm PDB</td></tr>
+        `;
+      }
+    }
+
+    // --- SB ELIO TAB LOGIC ---
+    function switchElioTab(tabElement, title, subtitle, desc, variant) {
+      const tabs = tabElement.parentElement.querySelectorAll('.tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      tabElement.classList.add('active');
+
+      document.getElementById('elio-title').innerText = title;
+      document.getElementById('elio-subtitle').innerText = subtitle;
+      document.getElementById('elio-desc').innerText = desc;
+
+      const specTable = document.getElementById('elio-specs');
+      const alertBox = document.getElementById('elio-alert');
+
+      if(variant === 'standard') {
+        alertBox.style.display = 'block'; // Show conflict warning
+        specTable.innerHTML = `
+          <tr><th>Primary MCU</th><td>ESP32-S3-WROOM-1-N8R8 (8MB Flash, 8MB PSRAM)</td></tr>
+          <tr><th>Secondary MCU</th><td>RP2350B / RP2354A (Conflict pending)</td></tr>
+          <tr><th>Processing Speed</th><td>ESP32-S3: Dual-core 240 MHz · RP2350: Dual-core 150 MHz</td></tr>
+          <tr><th>Efficiency</th><td>Ultra-low power sleep states, TinyML inference without NPU</td></tr>
+          <tr><th>Software Stack</th><td>ESP-IDF, Raspberry Pi Pico SDK, MicroPython</td></tr>
+          <tr><th>Wireless</th><td>2.4 GHz Wi-Fi & Bluetooth 5 LE</td></tr>
+          <tr><th>USB Topology</th><td>Two independent USB-C ports <span class="status-pill plan">Planned</span></td></tr>
+        `;
+      } else {
+        alertBox.style.display = 'none'; // Hide conflict warning for PRO
+        specTable.innerHTML = `
+          <tr><th>Primary MCU</th><td>ESP32-S3-WROOM-1-N16R8 (16MB Flash, 8MB PSRAM)</td></tr>
+          <tr><th>Secondary MCU</th><td>RP2350B (48 GPIO, 8 analog inputs)</td></tr>
+          <tr><th>Processing Speed</th><td>ESP32-S3: Dual-core 240 MHz · RP2350: Dual-core 150 MHz</td></tr>
+          <tr><th>Efficiency</th><td>Optimized power delivery, USB-PD support</td></tr>
+          <tr><th>Software Stack</th><td>ESP-IDF, Pico SDK, MicroPython, TensorFlow Lite</td></tr>
+          <tr><th>Wireless</th><td>Dual-band 2.4/5 GHz Wi-Fi & Bluetooth 5 LE</td></tr>
+          <tr><th>USB Topology</th><td>Two independent USB-C ports with Power Delivery</td></tr>
+        `;
+      }
+    }
+
+    // --- ESC TAB LOGIC ---
+    function switchEscTab(tabElement, title, subtitle, desc, variant) {
+      const tabs = tabElement.parentElement.querySelectorAll('.tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      tabElement.classList.add('active');
+
+      document.getElementById('esc-title').innerText = title;
+      document.getElementById('esc-subtitle').innerText = subtitle;
+      document.getElementById('esc-desc').innerText = desc;
+
+      const specTable = document.getElementById('esc-specs');
+      
+      if(variant === '4in1') {
+        specTable.innerHTML = `
+          <tr><th>Primary Role</th><td>Integrated 4-motor power management</td></tr>
+          <tr><th>Processing Speed</th><td>32-bit ARM Cortex-M0 MCU (48 MHz)</td></tr>
+          <tr><th>Efficiency</th><td>>98% motor drive efficiency, low thermal dissipation</td></tr>
+          <tr><th>Software Stack</th><td>BLHeli_32, AM32 (Configurable via FC)</td></tr>
+          <tr><th>Telemetry</th><td>Real-time RPM, voltage, current, temp, faults</td></tr>
+          <tr><th>Protection</th><td>Over-current, thermal, voltage monitoring</td></tr>
+        `;
+      } else {
+        specTable.innerHTML = `
+          <tr><th>Primary Role</th><td>High-power single motor drive</td></tr>
+          <tr><th>Processing Speed</th><td>32-bit ARM Cortex-M0+ (64 MHz)</td></tr>
+          <tr><th>Efficiency</th><td>>99% efficiency, ceramic capacitors</td></tr>
+          <tr><th>Software Stack</th><td>BLHeli_32, AM32 (Open-source firmware)</td></tr>
+          <tr><th>Telemetry</th><td>Extended RPM, voltage, current, temp, active braking</td></tr>
+          <tr><th>Protection</th><td>Hardware over-current, thermal shutdown</td></tr>
+        `;
+      }
+    }
+
+    // Initialize all dynamic tables on page load
+    document.addEventListener("DOMContentLoaded", () => {
+      // HPU
+      const initialHpuTab = document.querySelector('#hpu .tab.active');
+      if (initialHpuTab) switchHpuTab(initialHpuTab, 'HPU Core', 'Hybrid Processing Unit', 'High-performance onboard compute for perception, sensor fusion, and autonomous edge AI inference.', 'core');
+
+      // FC
+      const initialFcTab = document.querySelector('#fc .tab.active');
+      if (initialFcTab) switchFcTab(initialFcTab, 'ELARA SB0', 'Flight controller', '4-layer STM32F7 flight controller for advanced autonomous drones and research platforms.', 'sb0');
+      
+      // ELIO
+      const initialElioTab = document.querySelector('#elio .tab.active');
+      if (initialElioTab) switchElioTab(initialElioTab, 'SB ELIO', 'Emergent Logic Intelligence Operator', 'Dual-MCU AI development board pairing ESP32-S3 wireless module with an RP2350-family microcontroller.', 'standard');
+      
+      // ESC
+      const initialEscTab = document.querySelector('#esc .tab.active');
+      if (initialEscTab) switchEscTab(initialEscTab, 'ESC 4IN1', '4-in-1 Electronic Speed Controller', 'Intelligent power delivery with continuous telemetry (RPM, voltage, current, temp) for robotic platforms.', '4in1');
+    });
+  </script>
+</body>
+</html>

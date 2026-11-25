@@ -1,0 +1,6 @@
+{
+  "name": "Spaceborn | Hardware",
+  "description": "Spaceborn unified autonomous hardware stack: HPU edge compute, ELARA flight controllers, SB ELIO dual-MCU AI boards, and ARIA speed controllers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
