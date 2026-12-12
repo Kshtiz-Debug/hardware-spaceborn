@@ -2,7 +2,7 @@
 
 @theme {
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-mono: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -16,6 +16,13 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+.spaceborn-backdrop {
+  background-color: #09090b;
+  background-image:
+    radial-gradient(ellipse 90% 45% at 50% -10%, rgba(255, 255, 255, 0.045), transparent 70%),
+    linear-gradient(180deg, #0b0c10 0%, #09090b 45%, #050507 100%);
 }
 
 .no-scrollbar::-webkit-scrollbar {

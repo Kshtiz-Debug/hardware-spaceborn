@@ -1,10 +1,12 @@
 import React from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { HARDWARE_MODULES, HardwareId } from '../data/hardwareData';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
+import { HardwareId, HardwareModule } from '../data/hardwareData';
 import { ProductCard } from './ProductCard';
 import { CapabilityPanels } from './CapabilityPanels';
 
 interface ProductDetailPageProps {
+  modules: HardwareModule[];
   moduleId: HardwareId;
   activeVariantId: string;
   onSelectVariant: (variantId: string) => void;
@@ -12,13 +14,13 @@ interface ProductDetailPageProps {
 }
 
 export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
+  modules,
   moduleId,
   activeVariantId,
   onSelectVariant,
   onBack,
 }) => {
-  const module =
-    HARDWARE_MODULES.find((m) => m.id === moduleId) || HARDWARE_MODULES[0];
+  const module = modules.find((m) => m.id === moduleId) || modules[0];
   const variant =
     module.variants.find((v) => v.id === activeVariantId) || module.variants[0];
 
@@ -27,10 +29,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       <button
         type="button"
         onClick={onBack}
-        className="mb-10 inline-flex cursor-pointer items-center gap-2 py-2 font-mono text-[0.85rem] text-[#a1a1aa] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+        className="mb-10 inline-flex cursor-pointer items-center gap-2 py-2 text-sm font-medium text-zinc-400 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
       >
-        <ArrowLeft className="h-4 w-4" />
-        <span>Back to Ecosystem</span>
+        <FontAwesomeIcon icon={faArrowLeft} className="h-3.5 w-3.5" />
+        <span>Back to Hardware</span>
       </button>
 
       {/* Top Split: Interactive Card + 3-Axis Capability Breakdown */}
@@ -50,18 +52,15 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       </div>
 
       {/* Technical Specifications Table */}
-      <section className="mt-12 border-t border-[#27272a] pt-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <h3 className="text-[1.1rem] font-semibold tracking-[0.05em] text-white uppercase">
-            Technical Specifications · {variant.title}
+      <section className="mt-12 border-t border-zinc-800/90 pt-8">
+        <div className="mb-6">
+          <h3 className="text-lg font-semibold tracking-tight text-white">
+            Technical Specifications — {variant.title}
           </h3>
-          <span className="font-mono text-xs text-[#a1a1aa]">
-            {module.category}
-          </span>
         </div>
 
         {variant.engineeringNote && (
-          <div className="mb-6 rounded-lg border border-[#ef4444]/40 bg-[#ef4444]/10 p-4 text-[0.85rem] text-[#d4d4d8]">
+          <div className="mb-6 rounded-lg border border-zinc-800 bg-zinc-900/70 p-4 text-sm leading-relaxed text-zinc-400">
             <strong className="font-semibold text-white">
               {variant.engineeringNote.title}:
             </strong>{' '}
@@ -69,15 +68,15 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </div>
         )}
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-[10px] border border-zinc-800/90 bg-gradient-to-b from-[#111216] to-[#08090b] px-6">
           <table className="w-full border-collapse text-left">
             <tbody>
               {variant.specs.map((row) => (
-                <tr key={row.label} className="border-b border-[#27272a]">
-                  <th className="w-[34%] py-3.5 pr-4 text-[0.9rem] font-medium text-[#a1a1aa]">
+                <tr key={row.label} className="border-b border-zinc-800/90 last:border-b-0">
+                  <th className="w-[34%] py-4 pr-4 text-sm font-medium text-zinc-400">
                     {row.label}
                   </th>
-                  <td className="py-3.5 text-[0.9rem] font-normal text-white tabular-nums">
+                  <td className="py-4 text-sm font-normal text-white tabular-nums">
                     <span>{row.value}</span>
                   </td>
                 </tr>
